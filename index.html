@@ -1,543 +1,423 @@
-import React, { useState, useEffect } from 'react';
-import { Trophy, Zap, MapPin, Calculator, DollarSign, BookOpen, Brain, Target } from 'lucide-react';
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Division Master</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState } = React;
+        
+        function DivisionMaster() {
+          const [screen, setScreen] = useState('menu');
+          const [score, setScore] = useState(0);
+          const [streak, setStreak] = useState(0);
+          const [level, setLevel] = useState(1);
+          const [totalXP, setTotalXP] = useState(0);
+          const [highScore, setHighScore] = useState(0);
+          const [learnStep, setLearnStep] = useState(0);
+          const [currentQuestion, setCurrentQuestion] = useState(null);
+          const [feedback, setFeedback] = useState('');
+          const [showAnswer, setShowAnswer] = useState(false);
+          const [userAnswer, setUserAnswer] = useState('');
+          const [questionsAnswered, setQuestionsAnswered] = useState(0);
+          const [practiceProblems, setPracticeProblems] = useState([]);
+          const [currentPractice, setCurrentPractice] = useState(0);
 
-const SoutheastBattleGame = () => {
-  const [gameMode, setGameMode] = useState('menu');
-  const [score, setScore] = useState(0);
-  const [streak, setStreak] = useState(0);
-  const [level, setLevel] = useState(1);
-  const [totalXP, setTotalXP] = useState(0);
-  const [highScore, setHighScore] = useState(0);
-  const [businessCash, setBusinessCash] = useState(0);
-  
-  // TEACHING MODE
-  const [showTutorial, setShowTutorial] = useState(false);
-  const [tutorialStep, setTutorialStep] = useState(0);
-  
-  const statesData = [
-    { name: 'Alabama', abbrev: 'AL', capital: 'Montgomery' },
-    { name: 'Arkansas', abbrev: 'AR', capital: 'Little Rock' },
-    { name: 'Florida', abbrev: 'FL', capital: 'Tallahassee' },
-    { name: 'Georgia', abbrev: 'GA', capital: 'Atlanta' },
-    { name: 'Kentucky', abbrev: 'KY', capital: 'Frankfort' },
-    { name: 'Louisiana', abbrev: 'LA', capital: 'Baton Rouge' },
-    { name: 'Mississippi', abbrev: 'MS', capital: 'Jackson' },
-    { name: 'North Carolina', abbrev: 'NC', capital: 'Raleigh' },
-    { name: 'South Carolina', abbrev: 'SC', capital: 'Columbia' },
-    { name: 'Tennessee', abbrev: 'TN', capital: 'Nashville' },
-    { name: 'Virginia', abbrev: 'VA', capital: 'Richmond' },
-    { name: 'West Virginia', abbrev: 'WV', capital: 'Charleston' }
-  ];
+          const lessons = [
+            {
+              title: "What is Division?",
+              content: "Division is SHARING equally! If you have 12 cookies and 3 friends, how many does EACH friend get?",
+              visual: "🍪🍪🍪🍪 Friend 1\n🍪🍪🍪🍪 Friend 2\n🍪🍪🍪🍪 Friend 3",
+              example: "12 ÷ 3 = 4 cookies each!",
+              practice: { problem: "12 ÷ 3", answer: "4" }
+            },
+            {
+              title: "Repeated Subtraction",
+              content: "15 ÷ 3 means: Start with 15, keep taking away 3 until you hit 0!",
+              visual: "15 - 3 = 12\n12 - 3 = 9\n9 - 3 = 6\n6 - 3 = 3\n3 - 3 = 0",
+              example: "We subtracted 5 times! So 15 ÷ 3 = 5",
+              practice: { problem: "20 ÷ 4", answer: "5" }
+            },
+            {
+              title: "Backwards Multiplication",
+              content: "If 4 × 5 = 20, then 20 ÷ 4 = 5!",
+              visual: "4 × 5 = 20\n↓\n20 ÷ 4 = 5",
+              example: "Multiplication and division are connected!",
+              practice: { problem: "24 ÷ 6", answer: "4" }
+            },
+            {
+              title: "Long Division",
+              content: "Let's break down 35 ÷ 7 step by step.",
+              visual: "Step 1: 7 goes into 35 how many times?\nStep 2: Count: 7, 14, 21, 28, 35\nStep 3: We counted 5 times!",
+              example: "35 ÷ 7 = 5",
+              practice: { problem: "35 ÷ 7", answer: "5" }
+            },
+            {
+              title: "Bigger Numbers",
+              content: "For 48 ÷ 6, use your 6 times table!",
+              visual: "6 × 1 = 6\n6 × 2 = 12\n6 × 3 = 18\n6 × 4 = 24\n6 × 5 = 30\n6 × 6 = 36\n6 × 7 = 42\n6 × 8 = 48 ✓",
+              example: "48 ÷ 6 = 8",
+              practice: { problem: "56 ÷ 8", answer: "7" }
+            },
+            {
+              title: "Two-Digit Division",
+              content: "For 72 ÷ 8, think about your times tables!",
+              visual: "8 × 8 = 64\n8 × 9 = 72 ✓",
+              example: "72 ÷ 8 = 9",
+              practice: { problem: "63 ÷ 9", answer: "7" }
+            },
+            {
+              title: "Decimals - Part 1",
+              content: "Sometimes there's a remainder. We turn it into a decimal!",
+              visual: "25 ÷ 2 = ?\n2 × 12 = 24\nLeftover = 1\n1 ÷ 2 = 0.5",
+              example: "25 ÷ 2 = 12.5",
+              practice: { problem: "15 ÷ 2", answer: "7.5" }
+            },
+            {
+              title: "Decimals - Part 2",
+              content: "Let's practice more decimals!",
+              visual: "27 ÷ 4 = ?\n4 × 6 = 24\nLeftover = 3\n3 ÷ 4 = 0.75",
+              example: "27 ÷ 4 = 6.75",
+              practice: { problem: "19 ÷ 4", answer: "4.75" }
+            }
+          ];
 
-  const [currentQuestion, setCurrentQuestion] = useState(null);
-  const [feedback, setFeedback] = useState('');
-  const [showAnswer, setShowAnswer] = useState(false);
-  const [timer, setTimer] = useState(45);
-  const [isActive, setIsActive] = useState(false);
-  const [userAnswer, setUserAnswer] = useState('');
-  const [questionsAnswered, setQuestionsAnswered] = useState(0);
-  const [showHint, setShowHint] = useState(false);
-  const [showSteps, setShowSteps] = useState(true);
-
-  useEffect(() => {
-    let interval = null;
-    if (isActive && timer > 0 && !showAnswer) {
-      interval = setInterval(() => {
-        setTimer(t => t - 1);
-      }, 1000);
-    } else if (timer === 0 && isActive && !showAnswer) {
-      handleTimeout();
-    }
-    return () => {
-      if (interval) clearInterval(interval);
-    };
-  }, [isActive, timer, showAnswer]);
-
-  const handleTimeout = () => {
-    setFeedback('⏰ No worries! Let me show you how!');
-    setShowAnswer(true);
-    setShowSteps(true);
-    setIsActive(false);
-    setTimeout(() => {
-      setIsActive(true);
-      nextQuestion();
-    }, 5000);
-  };
-
-  // DIVISION with VISUAL TEACHING
-  const generateDivision = () => {
-    const difficulty = Math.min(level, 4);
-    let dividend, divisor, answer, problem, steps, hint;
-    
-    if (difficulty === 1) {
-      // SUPER EASY: Single digit division
-      divisor = Math.floor(Math.random() * 7) + 2; // 2-8
-      const quotient = Math.floor(Math.random() * 8) + 2; // 2-9
-      dividend = divisor * quotient;
-      answer = quotient.toString();
-      problem = `${dividend} ÷ ${divisor}`;
-      
-      hint = `Think: ${divisor} times WHAT equals ${dividend}?`;
-      steps = [
-        `We need to find: ${dividend} ÷ ${divisor}`,
-        `This means: "How many ${divisor}s fit into ${dividend}?"`,
-        `Let's count by ${divisor}s: ${Array.from({length: quotient}, (_, i) => divisor * (i + 1)).join(', ')}`,
-        `We counted ${quotient} times!`,
-        `So ${dividend} ÷ ${divisor} = ${quotient}`
-      ];
-    } else if (difficulty === 2) {
-      // EASY: Two digit by one digit
-      divisor = Math.floor(Math.random() * 7) + 2;
-      const quotient = Math.floor(Math.random() * 8) + 10; // 10-17
-      dividend = divisor * quotient;
-      answer = quotient.toString();
-      problem = `${dividend} ÷ ${divisor}`;
-      
-      hint = `${divisor} × ? = ${dividend}. Start with ${divisor} × 10 = ${divisor * 10}`;
-      steps = [
-        `${dividend} ÷ ${divisor}`,
-        `Step 1: ${divisor} goes into ${dividend}...`,
-        `${divisor} × 10 = ${divisor * 10}`,
-        `${divisor} × ${quotient} = ${dividend}`,
-        `Answer: ${quotient}`
-      ];
-    } else if (difficulty === 3) {
-      // MEDIUM: Division with remainder (decimals)
-      dividend = Math.floor(Math.random() * 40) + 30;
-      divisor = Math.floor(Math.random() * 6) + 3;
-      answer = (dividend / divisor).toFixed(1);
-      problem = `${dividend} ÷ ${divisor}`;
-      
-      const wholePart = Math.floor(dividend / divisor);
-      const remainder = dividend - (wholePart * divisor);
-      
-      hint = `First find how many whole ${divisor}s, then handle the remainder`;
-      steps = [
-        `${dividend} ÷ ${divisor}`,
-        `${divisor} × ${wholePart} = ${divisor * wholePart}`,
-        `Remainder: ${dividend} - ${divisor * wholePart} = ${remainder}`,
-        `Put decimal: ${remainder}.0 ÷ ${divisor} = ${(remainder * 10 / divisor).toFixed(1)}`,
-        `Answer: ${wholePart}.${(remainder * 10 / divisor).toFixed(0)} = ${answer}`
-      ];
-    } else {
-      // HARDER: Decimal division
-      const whole = Math.floor(Math.random() * 30) + 20;
-      const dec = Math.floor(Math.random() * 9) + 1;
-      dividend = parseFloat(`${whole}.${dec}`);
-      divisor = Math.floor(Math.random() * 5) + 2;
-      answer = (dividend / divisor).toFixed(2);
-      problem = `${dividend} ÷ ${divisor}`;
-      
-      hint = `Treat ${dividend} like ${dividend * 10} pennies. Divide those, then put decimal back`;
-      steps = [
-        `${dividend} ÷ ${divisor}`,
-        `Make it easier: ${dividend} = ${(dividend * 10).toFixed(0)} tenths`,
-        `${(dividend * 10).toFixed(0)} ÷ ${divisor} = ${((dividend * 10) / divisor).toFixed(1)}`,
-        `Move decimal back: ${answer}`,
-        `Answer: ${answer}`
-      ];
-    }
-    
-    return { problem, answer, type: 'division', steps, hint };
-  };
-
-  // STATE QUESTIONS with MEMORY TRICKS
-  const generateStateQuestion = () => {
-    const state = statesData[Math.floor(Math.random() * statesData.length)];
-    
-    const memoryTricks = {
-      'Alabama': 'AL sounds like "owl" - Montgomery',
-      'Arkansas': 'ARkansas - Little ROCK (rocks are little stones)',
-      'Florida': 'FL - Tallahassee (tall trees in Florida)',
-      'Georgia': 'GA - Atlanta (Braves play in Atlanta)',
-      'Kentucky': 'KY - Frankfort (hot dogs/franks)',
-      'Louisiana': 'LA - Baton Rouge (red baton)',
-      'Mississippi': 'MS - Jackson (Michael Jackson)',
-      'North Carolina': 'NC - Raleigh (bike brand Rally)',
-      'South Carolina': 'SC - Columbia (Columbus)',
-      'Tennessee': 'TN - Nashville (country music)',
-      'Virginia': 'VA - Richmond (rich mountain)',
-      'West Virginia': 'WV - Charleston (Charleston dance)'
-    };
-    
-    const question = `What's the capital of ${state.name}?`;
-    const answer = state.capital;
-    const hint = memoryTricks[state.name];
-    
-    const options = [state.capital];
-    const otherStates = statesData.filter(s => s.name !== state.name);
-    while (options.length < 4) {
-      const randCap = otherStates[Math.floor(Math.random() * otherStates.length)].capital;
-      if (!options.includes(randCap)) options.push(randCap);
-    }
-    
-    return {
-      question,
-      answer,
-      options: options.sort(() => Math.random() - 0.5),
-      type: 'states',
-      hint,
-      stateName: state.name,
-      abbrev: state.abbrev
-    };
-  };
-
-  // BUSINESS PROBLEMS with STEP BY STEP
-  const generateBusinessProblem = () => {
-    const lawns = Math.floor(Math.random() * 4) + 3;
-    const pricePerLawn = Math.floor(Math.random() * 11) + 25;
-    const totalEarned = lawns * pricePerLawn;
-    const expenses = Math.floor(Math.random() * 20) + 15;
-    const profit = totalEarned - expenses;
-    
-    const question = `You mowed ${lawns} lawns at $${pricePerLawn} each. Gas cost $${expenses}. What's your PROFIT?`;
-    const answer = profit.toString();
-    
-    const steps = [
-      `Step 1: How much did you EARN total?`,
-      `${lawns} lawns × $${pricePerLawn} per lawn`,
-      `${lawns} × ${pricePerLawn} = $${totalEarned}`,
-      `Step 2: Subtract your EXPENSES`,
-      `$${totalEarned} - $${expenses} = $${profit}`,
-      `Your PROFIT is $${profit}! 💰`
-    ];
-    
-    const hint = `Profit = Money you made - Money you spent`;
-    
-    return {
-      question,
-      answer,
-      type: 'business',
-      steps,
-      hint
-    };
-  };
-
-  const startGame = (mode) => {
-    setGameMode(mode);
-    setScore(0);
-    setStreak(0);
-    setQuestionsAnswered(0);
-    setIsActive(true);
-    setShowSteps(true);
-    nextQuestion(mode);
-  };
-
-  const nextQuestion = (mode = gameMode) => {
-    setShowAnswer(false);
-    setFeedback('');
-    setUserAnswer('');
-    setShowHint(false);
-    setTimer(45);
-    
-    let newQuestion;
-    
-    if (mode === 'division') {
-      newQuestion = generateDivision();
-    } else if (mode === 'states') {
-      newQuestion = generateStateQuestion();
-    } else if (mode === 'business') {
-      newQuestion = generateBusinessProblem();
-    } else {
-      const rand = Math.random();
-      if (rand < 0.4) newQuestion = generateDivision();
-      else if (rand < 0.7) newQuestion = generateStateQuestion();
-      else newQuestion = generateBusinessProblem();
-    }
-    
-    setCurrentQuestion(newQuestion);
-  };
-
-  const checkAnswer = (answer) => {
-    if (showAnswer) return;
-    
-    setIsActive(false);
-    
-    const userVal = answer.toString().toLowerCase().trim();
-    const correctVal = currentQuestion.answer.toString().toLowerCase().trim();
-    
-    let correct = false;
-    
-    if (currentQuestion.type === 'division' || currentQuestion.type === 'business') {
-      const userNum = parseFloat(userVal);
-      const correctNum = parseFloat(correctVal);
-      correct = !isNaN(userNum) && !isNaN(correctNum) && Math.abs(userNum - correctNum) < 0.02;
-    } else {
-      correct = userVal === correctVal;
-    }
-    
-    setQuestionsAnswered(q => q + 1);
-    
-    if (correct) {
-      const points = 50 + (streak * 10);
-      setScore(s => s + points);
-      setStreak(s => s + 1);
-      setTotalXP(x => x + points);
-      
-      if (currentQuestion.type === 'business') {
-        setBusinessCash(c => c + parseFloat(currentQuestion.answer));
-      }
-      
-      const reactions = ['🔥 YOU GOT IT!', '⚡ BRILLIANT!', '💪 AMAZING!', '🎯 PERFECT!', '🚀 GENIUS!', '⭐ SUPERSTAR!'];
-      setFeedback(reactions[Math.floor(Math.random() * reactions.length)] + ` +${points} XP`);
-      
-      if (streak > 0 && streak % 3 === 0) {
-        setLevel(l => l + 1);
-        setFeedback(prev => prev + ` 🏆 LEVEL UP!`);
-      }
-      
-      setTimeout(() => {
-        setIsActive(true);
-        nextQuestion();
-      }, 2000);
-    } else {
-      setFeedback(`Let me show you how! 💡`);
-      setShowSteps(true);
-      setStreak(0);
-      
-      setTimeout(() => {
-        setIsActive(true);
-        nextQuestion();
-      }, 6000);
-    }
-    
-    setShowAnswer(true);
-    if (score > highScore) setHighScore(score);
-  };
-
-  // MENU
-  if (gameMode === 'menu') {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 p-4 flex items-center justify-center">
-        <div className="max-w-4xl w-full">
-          <div className="text-center mb-8">
-            <h1 className="text-6xl font-black text-yellow-400 mb-4 animate-pulse drop-shadow-2xl" style={{textShadow: '4px 4px 8px rgba(0,0,0,0.5)'}}>
-              BATTLE ROYALE
-            </h1>
-            <p className="text-3xl text-yellow-300 font-bold">⚔️ LEVEL {level} WARRIOR ⚔️</p>
+          function makeProblem(diff) {
+            let divisor, quotient, dividend, answer, work;
             
-            <div className="flex justify-center gap-6 mt-6 flex-wrap">
-              <div className="bg-gradient-to-br from-yellow-600 to-orange-600 px-6 py-4 rounded-xl shadow-2xl border-4 border-yellow-300">
-                <p className="text-yellow-100 text-sm font-bold">HIGH SCORE</p>
-                <p className="text-4xl font-black text-white">{highScore}</p>
-              </div>
-              <div className="bg-gradient-to-br from-green-600 to-emerald-600 px-6 py-4 rounded-xl shadow-2xl border-4 border-green-300">
-                <p className="text-green-100 text-sm font-bold">TOTAL XP</p>
-                <p className="text-4xl font-black text-white">{totalXP}</p>
-              </div>
-              <div className="bg-gradient-to-br from-blue-600 to-cyan-600 px-6 py-4 rounded-xl shadow-2xl border-4 border-blue-300">
-                <p className="text-blue-100 text-sm font-bold">LAWN MONEY</p>
-                <p className="text-4xl font-black text-white">${businessCash}</p>
-              </div>
-            </div>
-          </div>
+            if (diff <= 2) {
+              divisor = Math.floor(Math.random() * 7) + 2;
+              quotient = Math.floor(Math.random() * 9) + 2;
+              dividend = divisor * quotient;
+              answer = quotient.toString();
+              work = divisor + ' × ' + quotient + ' = ' + dividend + '\nSo ' + dividend + ' ÷ ' + divisor + ' = ' + quotient;
+            } else if (diff <= 4) {
+              divisor = Math.floor(Math.random() * 8) + 2;
+              quotient = Math.floor(Math.random() * 10) + 5;
+              dividend = divisor * quotient;
+              answer = quotient.toString();
+              work = 'Think: ' + divisor + ' × ? = ' + dividend + '\n' + divisor + ' × ' + quotient + ' = ' + dividend;
+            } else if (diff <= 6) {
+              divisor = Math.floor(Math.random() * 7) + 3;
+              quotient = Math.floor(Math.random() * 8) + 10;
+              dividend = divisor * quotient;
+              answer = quotient.toString();
+              work = dividend + ' ÷ ' + divisor + '\n' + divisor + ' × ' + quotient + ' = ' + dividend;
+            } else {
+              dividend = Math.floor(Math.random() * 30) + 20;
+              divisor = Math.floor(Math.random() * 6) + 3;
+              const whole = Math.floor(dividend / divisor);
+              const remainder = dividend - (whole * divisor);
+              answer = (dividend / divisor).toFixed(2);
+              work = dividend + ' ÷ ' + divisor + '\n' + divisor + ' × ' + whole + ' = ' + (divisor * whole) + '\nRemainder: ' + remainder + '\nAnswer: ' + answer;
+            }
+            
+            return { problem: dividend + ' ÷ ' + divisor, answer, work };
+          }
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <button
-              onClick={() => startGame('division')}
-              className="bg-gradient-to-br from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 p-8 rounded-3xl transform hover:scale-105 transition-all shadow-2xl border-4 border-yellow-400"
-            >
-              <Calculator className="w-20 h-20 mx-auto mb-3 text-white" />
-              <h2 className="text-4xl font-black text-white mb-2">DIVISION ZONE</h2>
-              <p className="text-yellow-200 font-bold text-xl">Learn step-by-step!</p>
-            </button>
+          function startLearn() {
+            setScreen('learn');
+            setLearnStep(0);
+          }
 
-            <button
-              onClick={() => startGame('states')}
-              className="bg-gradient-to-br from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 p-8 rounded-3xl transform hover:scale-105 transition-all shadow-2xl border-4 border-yellow-400"
-            >
-              <MapPin className="w-20 h-20 mx-auto mb-3 text-white" />
-              <h2 className="text-4xl font-black text-white mb-2">STATES MASTER</h2>
-              <p className="text-yellow-200 font-bold text-xl">Memory tricks included!</p>
-            </button>
+          function nextLesson() {
+            if (learnStep < lessons.length - 1) {
+              setLearnStep(learnStep + 1);
+              setUserAnswer('');
+              setFeedback('');
+            } else {
+              const probs = [];
+              for (let i = 0; i < 10; i++) {
+                probs.push(makeProblem(Math.min(level + 1, 4)));
+              }
+              setPracticeProblems(probs);
+              setCurrentPractice(0);
+              setUserAnswer('');
+              setScreen('practice');
+            }
+          }
 
-            <button
-              onClick={() => startGame('business')}
-              className="bg-gradient-to-br from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 p-8 rounded-3xl transform hover:scale-105 transition-all shadow-2xl border-4 border-yellow-400"
-            >
-              <DollarSign className="w-20 h-20 mx-auto mb-3 text-white" />
-              <h2 className="text-4xl font-black text-white mb-2">LAWN BOSS</h2>
-              <p className="text-yellow-200 font-bold text-xl">Real business math!</p>
-            </button>
+          function checkPractice(ans) {
+            const correct = Math.abs(parseFloat(ans) - parseFloat(practiceProblems[currentPractice].answer)) < 0.01;
+            if (correct) {
+              setFeedback('🔥 YES! PERFECT!');
+              setScore(s => s + 150);
+              setTotalXP(x => x + 150);
+              setTimeout(() => {
+                if (currentPractice < practiceProblems.length - 1) {
+                  setCurrentPractice(currentPractice + 1);
+                  setUserAnswer('');
+                  setFeedback('');
+                } else {
+                  setLevel(l => l + 1);
+                  setScreen('game');
+                  nextQ();
+                }
+              }, 1500);
+            } else {
+              setFeedback('Not quite! Answer: ' + practiceProblems[currentPractice].answer);
+              setShowAnswer(true);
+              setTimeout(() => {
+                setShowAnswer(false);
+                setFeedback('');
+              }, 4000);
+            }
+          }
 
-            <button
-              onClick={() => startGame('mixed')}
-              className="bg-gradient-to-br from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 p-8 rounded-3xl transform hover:scale-105 transition-all shadow-2xl border-4 border-yellow-400"
-            >
-              <Zap className="w-20 h-20 mx-auto mb-3 text-white" />
-              <h2 className="text-4xl font-black text-white mb-2">MIXED MODE</h2>
-              <p className="text-yellow-200 font-bold text-xl">All skills combined!</p>
-            </button>
-          </div>
+          function nextQ() {
+            setShowAnswer(false);
+            setFeedback('');
+            setUserAnswer('');
+            setCurrentQuestion(makeProblem(Math.min(level, 8)));
+          }
 
-          <div className="mt-8 bg-gradient-to-r from-purple-800 to-indigo-800 p-8 rounded-3xl border-4 border-purple-400 shadow-2xl">
-            <h3 className="text-3xl font-black text-yellow-300 mb-4 text-center flex items-center justify-center gap-2">
-              <Brain className="w-8 h-8" /> YOU'LL LEARN HOW TO:
-            </h3>
-            <div className="grid grid-cols-2 gap-4 text-white text-lg font-bold">
-              <div className="flex items-center gap-3">
-                <span className="text-3xl">📚</span>
-                <span>See every step explained</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="text-3xl">💡</span>
-                <span>Get hints when stuck</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="text-3xl">🎯</span>
-                <span>Practice until it clicks</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="text-3xl">🏆</span>
-                <span>Level up your brain!</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // GAME SCREEN
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 p-4">
-      <div className="max-w-5xl mx-auto">
-        <div className="flex justify-between items-center mb-6 flex-wrap gap-4">
-          <button
-            onClick={() => {
-              setGameMode('menu');
-              setIsActive(false);
-            }}
-            className="bg-gradient-to-r from-red-600 to-rose-600 text-white font-black px-8 py-4 rounded-xl text-2xl shadow-xl transform hover:scale-105 transition-all"
-          >
-            ← MENU
-          </button>
-          
-          <div className="flex gap-4">
-            <div className="bg-yellow-600 px-6 py-3 rounded-xl border-4 border-yellow-300 shadow-xl">
-              <p className="text-yellow-100 text-sm font-bold">SCORE</p>
-              <p className="text-4xl font-black text-white">{score}</p>
-            </div>
-            <div className="bg-red-600 px-6 py-3 rounded-xl border-4 border-red-300 shadow-xl">
-              <p className="text-red-100 text-sm font-bold">STREAK</p>
-              <p className="text-4xl font-black text-white">{streak}🔥</p>
-            </div>
-          </div>
-        </div>
-
-        {currentQuestion && (
-          <div className="bg-white rounded-3xl p-8 shadow-2xl border-4 border-yellow-400">
-            <div className="text-center mb-6">
-              <div className={`inline-block px-8 py-4 rounded-full font-black text-2xl mb-4 ${
-                currentQuestion.type === 'division' ? 'bg-red-600' :
-                currentQuestion.type === 'states' ? 'bg-blue-600' : 'bg-green-600'
-              } text-white shadow-lg`}>
-                {currentQuestion.type === 'division' ? '🔢 DIVISION' :
-                 currentQuestion.type === 'states' ? '🗺️ STATES' : '💼 BUSINESS'}
-              </div>
+          function checkAns(ans) {
+            if (showAnswer) return;
+            const correct = Math.abs(parseFloat(ans) - parseFloat(currentQuestion.answer)) < 0.01;
+            setQuestionsAnswered(q => q + 1);
+            
+            if (correct) {
+              const pts = 200 + (streak * 50);
+              setScore(s => s + pts);
+              setStreak(s => s + 1);
+              setTotalXP(x => x + pts);
+              setFeedback('🔥 GENIUS! +' + pts + ' XP!');
               
-              <h2 className="text-5xl font-black text-gray-900 mb-6">
-                {currentQuestion.type === 'division' ? currentQuestion.problem : currentQuestion.question}
-              </h2>
-            </div>
+              if (streak > 0 && streak % 5 === 0) {
+                setLevel(l => Math.min(l + 1, 8));
+              }
+              
+              setTimeout(() => nextQ(), 2500);
+            } else {
+              setFeedback('Let me show you!');
+              setShowAnswer(true);
+              setStreak(0);
+              setTimeout(() => nextQ(), 6000);
+            }
+            
+            if (score > highScore) setHighScore(score);
+          }
 
-            {/* HINT BUTTON */}
-            {!showAnswer && currentQuestion.hint && (
-              <div className="mb-6 text-center">
-                <button
-                  onClick={() => setShowHint(!showHint)}
-                  className="bg-purple-600 hover:bg-purple-500 text-white font-bold px-6 py-3 rounded-xl text-lg"
-                >
-                  {showHint ? '🔒 Hide Hint' : '💡 Need a Hint?'}
-                </button>
-                {showHint && (
-                  <div className="mt-4 bg-purple-100 p-6 rounded-xl border-4 border-purple-400">
-                    <p className="text-2xl font-bold text-purple-900">{currentQuestion.hint}</p>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* ANSWER SECTION */}
-            {currentQuestion.type === 'states' ? (
-              <div className="grid grid-cols-2 gap-4 mb-6">
-                {currentQuestion.options.map((option, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => checkAnswer(option)}
-                    disabled={showAnswer}
-                    className="bg-gradient-to-br from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-black text-3xl py-8 rounded-2xl transform hover:scale-105 transition-all disabled:opacity-50 shadow-xl"
-                  >
-                    {option}
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <div className="mb-6">
-                <input
-                  type="text"
-                  value={userAnswer}
-                  onChange={(e) => setUserAnswer(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && userAnswer.trim() && !showAnswer) {
-                      checkAnswer(userAnswer);
-                    }
-                  }}
-                  className="w-full p-8 text-6xl font-black text-center rounded-2xl border-4 border-purple-500 focus:border-yellow-400 focus:outline-none mb-4"
-                  placeholder="?"
-                  autoFocus
-                  disabled={showAnswer}
-                />
-                <button
-                  onClick={() => userAnswer.trim() && checkAnswer(userAnswer)}
-                  disabled={showAnswer || !userAnswer.trim()}
-                  className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white font-black text-4xl py-8 rounded-2xl disabled:opacity-50 transform hover:scale-105 transition-all shadow-xl"
-                >
-                  CHECK ANSWER! 🚀
-                </button>
-              </div>
-            )}
-
-            {/* FEEDBACK */}
-            {feedback && (
-              <div className={`p-8 rounded-2xl text-center font-black text-3xl mb-6 ${
-                feedback.includes('GOT IT') || feedback.includes('BRILLIANT') || feedback.includes('AMAZING') || feedback.includes('PERFECT') || feedback.includes('GENIUS') || feedback.includes('SUPERSTAR') || feedback.includes('LEVEL UP')
-                  ? 'bg-green-500 text-white animate-pulse'
-                  : 'bg-yellow-400 text-gray-900'
-              } shadow-2xl`}>
-                {feedback}
-              </div>
-            )}
-
-            {/* SHOW STEPS WHEN WRONG OR REQUESTED */}
-            {showAnswer && currentQuestion.steps && showSteps && (
-              <div className="bg-gradient-to-br from-blue-50 to-purple-50 p-8 rounded-2xl border-4 border-blue-400 shadow-xl">
-                <h3 className="text-3xl font-black text-blue-900 mb-6 flex items-center gap-3">
-                  <BookOpen className="w-10 h-10" /> HERE'S HOW IT WORKS:
-                </h3>
-                <div className="space-y-4">
-                  {currentQuestion.steps.map((step, idx) => (
-                    <div key={idx} className="bg-white p-4 rounded-xl border-2 border-blue-300">
-                      <p className="text-2xl font-bold text-gray-900">{step}</p>
+          // MENU
+          if (screen === 'menu') {
+            return (
+              <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 p-4 flex items-center justify-center">
+                <div className="max-w-4xl w-full">
+                  <div className="text-center mb-12">
+                    <h1 className="text-5xl sm:text-7xl font-black text-yellow-400 mb-4">DIVISION MASTER</h1>
+                    <p className="text-2xl sm:text-4xl text-yellow-300 font-bold">⚔️ LEVEL {level} ⚔️</p>
+                    
+                    <div className="flex justify-center gap-4 mt-8 flex-wrap">
+                      <div className="bg-yellow-600 px-6 py-4 rounded-2xl border-4 border-yellow-300">
+                        <p className="text-yellow-100 text-sm font-bold">HIGH SCORE</p>
+                        <p className="text-4xl font-black text-white">{highScore}</p>
+                      </div>
+                      <div className="bg-green-600 px-6 py-4 rounded-2xl border-4 border-green-300">
+                        <p className="text-green-100 text-sm font-bold">TOTAL XP</p>
+                        <p className="text-4xl font-black text-white">{totalXP}</p>
+                      </div>
                     </div>
-                  ))}
-                </div>
-                <div className="mt-6 p-6 bg-yellow-400 rounded-xl border-4 border-yellow-600">
-                  <p className="text-3xl font-black text-gray-900">✅ Answer: {currentQuestion.answer}</p>
+                  </div>
+
+                  <div className="space-y-6">
+                    <button onClick={startLearn} className="w-full bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-500 hover:to-orange-500 p-10 rounded-3xl font-black text-white text-3xl border-4 border-yellow-400 shadow-2xl">
+                      📚 LEARN DIVISION<br/>
+                      <span className="text-xl">8 Full Lessons</span>
+                    </button>
+
+                    <button onClick={() => { setScreen('game'); nextQ(); }} className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 p-10 rounded-3xl font-black text-white text-3xl border-4 border-yellow-400 shadow-2xl">
+                      🎯 PLAY & PRACTICE<br/>
+                      <span className="text-xl">Test Your Skills!</span>
+                    </button>
+                  </div>
                 </div>
               </div>
-            )}
-          </div>
-        )}
+            );
+          }
 
-        <div className="mt-6 bg-black p-6 rounded-2xl text-center">
-          <p className="text-white text-2xl font-bold">
-            Questions: {questionsAnswered} | Keep learning! You're getting smarter! 🧠
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-};
+          // LEARN
+          if (screen === 'learn') {
+            const lesson = lessons[learnStep];
+            return (
+              <div className="min-h-screen bg-gradient-to-br from-orange-900 via-red-900 to-pink-900 p-4 flex items-center justify-center">
+                <div className="max-w-4xl w-full">
+                  <div className="bg-white rounded-3xl p-6 sm:p-10 shadow-2xl border-4 border-yellow-400">
+                    <div className="mb-6">
+                      <div className="flex justify-between items-center mb-4">
+                        <span className="text-2xl font-black text-purple-600">LESSON {learnStep + 1}/{lessons.length}</span>
+                        <span className="text-xl font-bold text-gray-600">{Math.round(((learnStep + 1) / lessons.length) * 100)}%</span>
+                      </div>
+                      <div className="w-full bg-gray-300 rounded-full h-6">
+                        <div className="bg-green-500 h-6 rounded-full transition-all" style={{width: ((learnStep + 1) / lessons.length * 100) + '%'}}></div>
+                      </div>
+                    </div>
 
-export default SoutheastBattleGame;
+                    <h2 className="text-4xl font-black text-gray-900 mb-6">{lesson.title}</h2>
+                    
+                    <div className="bg-blue-50 p-6 rounded-2xl mb-6 border-4 border-blue-300">
+                      <p className="text-2xl font-bold text-gray-800">{lesson.content}</p>
+                    </div>
+
+                    <div className="bg-yellow-50 p-6 rounded-2xl mb-6 border-4 border-yellow-400">
+                      <p className="text-xl font-bold text-purple-600 mb-3">👀 LOOK:</p>
+                      <pre className="text-2xl font-bold text-gray-900 whitespace-pre-wrap">{lesson.visual}</pre>
+                    </div>
+
+                    <div className="bg-green-50 p-6 rounded-2xl mb-6 border-4 border-green-400">
+                      <p className="text-2xl font-black text-green-700">{lesson.example}</p>
+                    </div>
+
+                    <div className="bg-purple-100 p-6 rounded-2xl mb-6 border-4 border-purple-400">
+                      <p className="text-xl font-bold text-purple-900 mb-4">🎯 NOW YOU TRY:</p>
+                      <p className="text-4xl font-black text-gray-900 mb-6">{lesson.practice.problem} = ?</p>
+                      <input
+                        type="text"
+                        value={userAnswer}
+                        onChange={(e) => setUserAnswer(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && userAnswer.trim()) {
+                            if (Math.abs(parseFloat(userAnswer) - parseFloat(lesson.practice.answer)) < 0.01) {
+                              setFeedback('🔥 PERFECT!');
+                              setTimeout(() => { setUserAnswer(''); setFeedback(''); nextLesson(); }, 1500);
+                            } else {
+                              setFeedback('Not quite! Answer: ' + lesson.practice.answer);
+                            }
+                          }
+                        }}
+                        className="w-full p-6 text-5xl font-black text-center rounded-2xl border-4 border-purple-500 focus:border-yellow-400 focus:outline-none mb-4"
+                        placeholder="?"
+                        autoFocus
+                      />
+                      {feedback && <div className="bg-yellow-300 p-6 rounded-xl border-4 border-yellow-600"><p className="text-2xl font-black">{feedback}</p></div>}
+                    </div>
+
+                    <div className="flex gap-4">
+                      <button onClick={() => setScreen('menu')} className="flex-1 bg-gray-600 text-white font-black text-2xl py-6 rounded-2xl">← MENU</button>
+                      <button onClick={nextLesson} className="flex-1 bg-green-600 text-white font-black text-2xl py-6 rounded-2xl">NEXT →</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          // PRACTICE
+          if (screen === 'practice' && practiceProblems.length > 0) {
+            const prob = practiceProblems[currentPractice];
+            return (
+              <div className="min-h-screen bg-gradient-to-br from-green-900 via-emerald-900 to-teal-900 p-4 flex items-center justify-center">
+                <div className="max-w-4xl w-full">
+                  <div className="bg-white rounded-3xl p-10 shadow-2xl border-4 border-yellow-400">
+                    <div className="mb-8">
+                      <div className="flex justify-between mb-4">
+                        <span className="text-3xl font-black text-green-600">PRACTICE {currentPractice + 1}/{practiceProblems.length}</span>
+                        <span className="text-3xl font-black text-purple-600">{score}</span>
+                      </div>
+                      <div className="w-full bg-gray-300 rounded-full h-6">
+                        <div className="bg-green-500 h-6 rounded-full transition-all" style={{width: ((currentPractice + 1) / practiceProblems.length * 100) + '%'}}></div>
+                      </div>
+                    </div>
+
+                    <h2 className="text-6xl font-black text-gray-900 mb-8 text-center">{prob.problem} = ?</h2>
+                    
+                    <input
+                      type="text"
+                      value={userAnswer}
+                      onChange={(e) => setUserAnswer(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' && userAnswer.trim()) checkPractice(userAnswer); }}
+                      className="w-full p-8 text-6xl font-black text-center rounded-2xl border-4 border-purple-500 focus:border-yellow-400 focus:outline-none mb-6"
+                      placeholder="?"
+                      autoFocus
+                    />
+
+                    <button onClick={() => checkPractice(userAnswer)} className="w-full bg-green-600 text-white font-black text-4xl py-8 rounded-2xl mb-6">CHECK! ✓</button>
+
+                    {feedback && <div className={`p-8 rounded-2xl text-center font-black text-3xl mb-6 ${feedback.includes('PERFECT') ? 'bg-green-500 text-white' : 'bg-yellow-400 text-gray-900'}`}>{feedback}</div>}
+
+                    {showAnswer && (
+                      <div className="bg-blue-50 p-8 rounded-2xl border-4 border-blue-400">
+                        <p className="text-2xl font-bold text-blue-900 mb-4">📚 HOW TO SOLVE:</p>
+                        <pre className="text-2xl font-bold text-gray-900 whitespace-pre-wrap">{prob.work}</pre>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          // GAME
+          if (screen === 'game' && currentQuestion) {
+            return (
+              <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 p-4">
+                <div className="max-w-5xl mx-auto">
+                  <div className="flex justify-between items-center mb-6 flex-wrap gap-4">
+                    <button onClick={() => setScreen('menu')} className="bg-red-600 text-white font-black px-8 py-4 rounded-2xl text-2xl">← MENU</button>
+                    <div className="flex gap-4">
+                      <div className="bg-yellow-600 px-6 py-3 rounded-xl border-4 border-yellow-300">
+                        <p className="text-yellow-100 text-xs font-bold">SCORE</p>
+                        <p className="text-4xl font-black text-white">{score}</p>
+                      </div>
+                      <div className="bg-red-600 px-6 py-3 rounded-xl border-4 border-red-300">
+                        <p className="text-red-100 text-xs font-bold">STREAK</p>
+                        <p className="text-4xl font-black text-white">{streak}🔥</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-3xl p-10 shadow-2xl border-4 border-yellow-400">
+                    <div className="text-center mb-8">
+                      <div className="inline-block px-8 py-4 rounded-full font-black text-2xl mb-6 bg-red-600 text-white">
+                        🔢 LEVEL {level} CHALLENGE
+                      </div>
+                      <h2 className="text-6xl font-black text-gray-900 mb-6">{currentQuestion.problem} = ?</h2>
+                    </div>
+
+                    <input
+                      type="text"
+                      value={userAnswer}
+                      onChange={(e) => setUserAnswer(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' && userAnswer.trim() && !showAnswer) checkAns(userAnswer); }}
+                      className="w-full p-8 text-6xl font-black text-center rounded-2xl border-4 border-purple-500 focus:border-yellow-400 focus:outline-none mb-4"
+                      placeholder="?"
+                      autoFocus
+                      disabled={showAnswer}
+                    />
+                    <button onClick={() => checkAns(userAnswer)} disabled={showAnswer || !userAnswer.trim()} className="w-full bg-green-600 text-white font-black text-4xl py-8 rounded-2xl disabled:opacity-50 mb-6">CHECK! 🚀</button>
+
+                    {feedback && <div className={`p-8 rounded-2xl text-center font-black text-3xl mb-6 ${feedback.includes('GENIUS') ? 'bg-green-500 text-white' : 'bg-yellow-400 text-gray-900'}`}>{feedback}</div>}
+
+                    {showAnswer && (
+                      <div className="bg-blue-50 p-8 rounded-2xl border-4 border-blue-400">
+                        <h3 className="text-3xl font-black text-blue-900 mb-6">📚 HOW TO SOLVE:</h3>
+                        <pre className="text-2xl font-bold text-gray-900 whitespace-pre-wrap mb-6">{currentQuestion.work}</pre>
+                        <div className="p-6 bg-yellow-300 rounded-xl border-4 border-yellow-600">
+                          <p className="text-3xl font-black">✅ ANSWER: {currentQuestion.answer}</p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="mt-6 bg-black p-6 rounded-2xl text-center">
+                    <p className="text-white text-2xl font-bold">Questions: {questionsAnswered} | Keep going! 🧠💪</p>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          return <div className="min-h-screen bg-gray-900 flex items-center justify-center"><p className="text-white text-4xl">Loading...</p></div>;
+        }
+
+        ReactDOM.render(<DivisionMaster />, document.getElementById('root'));
+    </script>
+</body>
+</html>
